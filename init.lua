@@ -399,4 +399,4 @@ require("lazy").setup({
 -- todo abbreviation for shebangs...
 vim.cmd.colorscheme("habamax")
 
-print("meow meow from init.lua")
+print("init.lua")

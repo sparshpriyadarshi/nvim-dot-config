@@ -29,7 +29,7 @@ vim.opt.shiftwidth = 4
 vim.opt.tabstop = 4
 vim.opt.winborder = "rounded"
 vim.opt.list = true
-vim.opt.listchars = { tab = ">> ", trail = "·", nbsp = "␣" }
+-- vim.opt.listchars = { tab = ">> ", trail = "·", nbsp = "␣" }
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.cmdheight = 1 -- i feel like this at the moment...

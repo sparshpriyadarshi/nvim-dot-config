@@ -455,7 +455,7 @@ require("lazy").setup({
 	}
 
 })
--- todo abbreviation for shebangs...
+
 vim.cmd.colorscheme("habamax")
 
 print("init.lua")

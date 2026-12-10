@@ -1,5 +1,4 @@
 -- Bootstrap lazy.nvim
---
 -- --------------------------------------------------------------------------------------
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
@@ -17,9 +16,13 @@ vim.opt.rtp:prepend(lazypath)
 -- Make sure to setup `mapleader` and `maplocalleader` before
 -- loading lazy.nvim so that mappings are correct.
 -- This is also a good place to setup other settings (vim.opt)
-vim.g.mapleader = "\\"
-vim.g.maplocalleader = "\\"
+-- vim.g.mapleader = "\\" -- defaults
+-- vim.g.maplocalleader = "\\"
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
 -- --------------------------------------------------------------------------------------
+
+
 vim.opt.number = true
 vim.opt.cursorline = true
 vim.opt.signcolumn = "number"
@@ -36,10 +39,11 @@ vim.opt.cmdheight = 1 -- i feel like this at the moment...
 vim.opt.scrolloff = 0
 
 vim.g.netrw_liststyle = 3
-vim.g.netrw_winsize = 25
+vim.g.netrw_winsize = 20
+vim.g.netrw_banner = 0
 vim.opt.completeopt = "menu,popup,noselect" -- should have been default, shame
 vim.opt.termguicolors = true                -- fixed colors in tmux along with tmux conf
-vim.cmd("packadd nohlsearch") -- auto nohl
+vim.cmd("packadd nohlsearch")               -- auto nohl
 
 
 -- Highlight when yanking (copying) text
@@ -54,8 +58,8 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- open quickfix whenever its post ...
 vim.api.nvim_create_autocmd("QuickFixCmdPost", {
-  pattern = "*grep*",
-  command = "copen",
+	pattern = "*grep*",
+	command = "copen",
 })
 
 -- for _just_ helpgrep do below:
@@ -347,20 +351,60 @@ require("lazy").setup({
 				-- tabline.setup()
 				local cmdline = require("mini.cmdline")
 				cmdline.setup()
-				local clues = require("mini.clue")
-				clues.setup()
 				local statuscolumn = require("mini.statuscolumn")
 				statuscolumn.setup()
 				local git = require("mini.git")
 				git.setup()
-				-- local minifuzzy = require('mini.fuzzy')
-				-- minifuzzy.setup()
+				local minifuzzy = require('mini.fuzzy')
+				minifuzzy.setup()
 				-- local files = require("mini.files")
 				-- files.setup()
 				-- local trailspace = require("mini.trailspace")
 				-- trailspace.setup()
-				local map = require("mini.map")
-				map.setup()
+				-- local map = require("mini.map")
+				-- map.setup()
+				local miniclue = require('mini.clue')
+				miniclue.setup({
+					triggers = {
+						-- Leader triggers
+						{ mode = { 'n', 'x' }, keys = '<Leader>' },
+
+						-- `[` and `]` keys
+						{ mode = 'n',          keys = '[' },
+						{ mode = 'n',          keys = ']' },
+
+						-- Built-in completion
+						{ mode = 'i',          keys = '<C-x>' },
+
+						-- `g` key
+						{ mode = { 'n', 'x' }, keys = 'g' },
+
+						-- Marks
+						{ mode = { 'n', 'x' }, keys = "'" },
+						{ mode = { 'n', 'x' }, keys = '`' },
+
+						-- Registers
+						{ mode = { 'n', 'x' }, keys = '"' },
+						{ mode = { 'i', 'c' }, keys = '<C-r>' },
+
+						-- Window commands
+						{ mode = 'n',          keys = '<C-w>' },
+
+						-- `z` key
+						{ mode = { 'n', 'x' }, keys = 'z' },
+					},
+
+					clues = {
+						-- Enhance this by adding descriptions for <Leader> mapping groups
+						miniclue.gen_clues.square_brackets(),
+						miniclue.gen_clues.builtin_completion(),
+						miniclue.gen_clues.g(),
+						miniclue.gen_clues.marks(),
+						miniclue.gen_clues.registers(),
+						miniclue.gen_clues.windows(),
+						miniclue.gen_clues.z(),
+					},
+				})
 			end
 		},
 
@@ -383,7 +427,22 @@ require("lazy").setup({
 				})
 			end,
 		},
-
+		{
+			'nvim-telescope/telescope.nvim',
+			version = '*',
+			dependencies = {
+				'nvim-lua/plenary.nvim',
+				-- optional but recommended
+				{ 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' },
+			},
+			config = function ()
+				local builtin = require('telescope.builtin')
+				vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
+				vim.keymap.set('n', '<leader>fg', builtin.live_grep, { desc = 'Telescope live grep' })
+				-- vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = 'Telescope buffers' })
+				-- vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help tags' })
+			end
+		}
 	}, -- end spec
 	-- Configure any other settings here. See the documentation for more details.
 	-- colorscheme that will be used when installing plugins.
